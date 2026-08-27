@@ -33,12 +33,6 @@ chemprop's input format:
 All three are row-order dependent on each other **and on
 `03_dataset/raptor_dataset.csv`**, which is in the same order.
 
-> The equivalent file in the original working tree
-> (`project_5/modeling/chemprop_data_all/all_radicals.csv`) was regenerated on
-> 2026-07-20, five days after this model trained, with a reshuffled row order and a fresh
-> split column. Same molecules, but its indices no longer align with `splits.json`. The
-> copy here is the pre-regeneration snapshot and is the one that reproduces the model.
-
 ## paper_split_model/
 
 A second model trained on a stratified 80/10/10 split, used for the parity and
