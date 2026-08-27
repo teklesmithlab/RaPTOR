@@ -122,7 +122,7 @@ attribution. For academic use, citing the RaPTOR paper satisfies that.
 Training and inference: `chemprop 2.2.3`, `torch 2.5.1`, `rdkit`, `pandas`, `numpy`.
 The pinned inference stack is `requirements.txt` in the Space repo.
 
-Scripts carry absolute paths into the original working tree
-(`/insomnia001/depts/tekle_smith/users/MKL/project_5/...`). They are preserved verbatim
-so the provenance of every number is auditable; adjust the path constants at the top of
-each script to re-run elsewhere.
+The scripts are preserved exactly as they were run, so they carry absolute paths to the
+cluster the study was performed on. This is deliberate — it keeps the provenance of every
+number auditable. To run them elsewhere, edit the path constants declared at the top of
+each file.
