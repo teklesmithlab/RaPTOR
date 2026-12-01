@@ -810,58 +810,6 @@ def filter_n_radical_peroxide_artifacts(
     return df.loc[~mask_bad].reset_index(drop=True)
 
 
-_EXCLUDED_RADICALS = {
-    # (radical_name, radical_smiles) -- hand-identified bad radicals confirmed by
-    # manual investigation that don't fit cleanly into any sweeping structural
-    # filter. Either the artifact is borderline (narrowly missing a threshold
-    # tuned for precision elsewhere) or the broader structural class is mostly
-    # legitimate, so a wholesale filter would remove too much good data.
-    ('p5_9878', '[C]#CCCCN'),
-    # Terminal alkynyl (sp) C-radical, I=8.40 eV vs. ~10-12 eV typical for this
-    # class. Direct Mulliken check is too clean for a root-flip (cat_cos_sim=0.86,
-    # ani_cos_sim=-0.77), so likely a geometry-dependent through-space stabilization
-    # from the amine 4 atoms down the chain rather than SCF state-switching --
-    # not a pattern worth filtering wholesale since most terminal-alkynyl radicals
-    # are legitimate (high I from sp character) and the model under-predicts them.
-    ('p5_7865', 'CN(C)[C@@H]([CH]O)I'),
-    ('p5_1435', 'C[C](C)CI'),
-    # Both beta to a C-I bond (same cation root-flip mechanism as
-    # filter_halogen_cation_artifacts's [C][I] check) but I=8.88 eV, just under
-    # the 9.0 eV threshold tuned for precision there. Lowering that threshold to
-    # catch these two costs 51 false positives (3.8% precision) for the dataset
-    # as a whole, so they are excluded individually instead.
-    ('p5_167417', 'N=C([N]Cl)c1[nH]n(CCO)c2c1ccc1nncc21'),
-    # Same mechanism as filter_halogen_cation_artifacts's N-halogen check
-    # ([N][Cl,Br,I,F]) but I=9.45 eV, just under the 9.5 eV threshold there.
-    # Same borderline-threshold situation as the two C-I cases above.
-    ('p5_28067', 'CN1[C]=C(C=C1C(=O)O)I'),
-    # Same C-I cation root-flip mechanism, I=8.98 eV (again just under the
-    # 9.0 eV threshold). Confirmed via Mulliken: the spin-max ring carbon
-    # doesn't even appear among the top anion charge-responding atoms --
-    # the added electron goes almost entirely to the iodine instead
-    # (dq=-0.26 on I vs the spin-max carbon not making the top 6).
-}
-
-
-def filter_individual_exclusions(
-    df: pd.DataFrame,
-    smiles_col: str = 'radical_smiles',
-    name_col: str = 'radical_name',
-    excluded: set = None,
-) -> pd.DataFrame:
-    """
-    Remove specific hand-identified radicals from _EXCLUDED_RADICALS, keyed by
-    (radical_name, radical_smiles). See that constant for per-entry rationale.
-    """
-    if excluded is None:
-        excluded = _EXCLUDED_RADICALS
-    keys = list(zip(df[name_col], df[smiles_col]))
-    mask_bad = pd.Series([k in excluded for k in keys], index=df.index)
-    n_deleted = int(mask_bad.sum())
-    print(f"Removed {n_deleted} individually-excluded radicals: {sorted(set(keys) & excluded)}")
-    return df.loc[~mask_bad].reset_index(drop=True)
-
-
 def filter_ring_sulfurane_artifacts(
     df: pd.DataFrame,
     smiles_col: str = 'radical_smiles',
@@ -1031,7 +979,6 @@ if __name__ == '__main__':
 
     df = filter_unassigned_stereo_rows(df)
     df = filter_other_radicals(df)
-    df = filter_individual_exclusions(df)
     df = filter_ring_sulfurane_artifacts(df)
     df = filter_spin_contamination(df)
     df = filter_unphysical_energies(df)

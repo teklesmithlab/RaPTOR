@@ -17,7 +17,6 @@ from preprocess_for_modeling import (
     filter_philicity,
     filter_unassigned_stereo_rows,
     filter_other_radicals,
-    filter_individual_exclusions,
     filter_ring_sulfurane_artifacts,
     filter_spin_contamination,
     filter_unphysical_energies,
@@ -102,8 +101,7 @@ else:
 # radical centre must be C, N, O, or S
 df = filter_other_radicals(df)
 
-# hand-identified individual exclusions + invalid ring-sulfurane structures
-df = filter_individual_exclusions(df)
+# invalid ring-sulfurane structures
 df = filter_ring_sulfurane_artifacts(df)
 
 # spin contamination (uses S2 column when available, DFT files otherwise)
