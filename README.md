@@ -74,7 +74,7 @@ Note the last step is numbered 03 but runs last: the published dataset carries a
 `predicted_philicity` column, so it can only be assembled once a model exists.
 
 The intermediate tables between 02 and 04 are not distributed here — they derive from the
-full DFT output (see **Scope** below), and the scripts read them by absolute path from the
+full DFT output (see **Scope** above), and the scripts read them by absolute path from the
 machine the study was run on.
 
 ---
